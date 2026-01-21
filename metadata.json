@@ -1,0 +1,5 @@
+{
+  "name": "Copy of SwiftStr - Random String Generator",
+  "description": "A lightweight, high-performance random string and password generator with custom character sets, history persistence, and instant clipboard copying.",
+  "requestFramePermissions": []
+}

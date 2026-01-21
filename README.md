@@ -41,14 +41,16 @@ This project adheres to modern frontend engineering standards:
 - ⚡ **Real-Time Generation**: Debounced generation logic ensures the UI remains responsive while typing length or custom characters.
 - 🛡️ **Advanced Security**: Sophisticated character set management preventing common password pitfalls.
 - 📏 **Dynamic Length**: Supports generation from 4 up to 256 characters.
-- 📊 **Granular Strength Meter**: A real-time engine providing feedback on:
-  - **Entropy Score**: Weighted calculation based on length and variety.
-  - **Factor Checklist**: Visual indicators for Uppercase, Lowercase, Numbers, and Symbols.
+- 📊 **Granular Strength Meter**: A refined scoring engine providing:
+  - **Multi-Factor Scoring**: Weighted analysis based on Length (40%), Diversity (40%), and Complexity Bonuses (20%).
+  - **Detailed Breakdown**: Live checklist for Minimum Length, Uppercase, Lowercase, Numbers, and Symbols.
+  - **Visual Feedback**: Real-time percentage score and color-coded status indicator.
 - 🧩 **Advanced Customization**:
   - **Inclusion**: Add custom UTF-8 characters to the pool.
   - **Exclusion**: Remove ambiguous characters (e.g., `1`, `l`, `I`, `0`, `O`) to prevent user error.
 - 📜 **Smart History**:
   - Stores the last 10 generated strings.
+  - **Informative Summary**: Each history item displays the specific settings used (length and enabled sets).
   - **Settings Recovery**: Restores specific configurations (length/toggles) directly from a history item.
   - **Persistence**: Automatically syncs with Browser LocalStorage.
 

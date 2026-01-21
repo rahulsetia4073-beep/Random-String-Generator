@@ -33,26 +33,47 @@ export const RandomStringGenerator: React.FC = () => {
     const hasSymbol = /[^A-Za-z0-9]/.test(str);
     const hasLength = str.length >= 12;
 
+    if (!str || str.length === 0) {
+      return {
+        level: 'Too Short',
+        score: 0,
+        factors: { hasLength: false, hasUpper: false, hasLower: false, hasNumber: false, hasSymbol: false }
+      };
+    }
+
     if (str.length < 6) {
       return {
         level: 'Too Short',
-        score: 10,
+        score: Math.round((str.length / 6) * 20),
         factors: { hasLength: false, hasUpper, hasLower, hasNumber, hasSymbol }
       };
     }
     
     let score = 0;
-    // Length contribution (capped at 50 points)
-    score += Math.min(str.length * 3, 50);
+    // 1. Base Length Points (Max 40)
+    // 2 points per character up to 20 characters
+    score += Math.min(str.length * 2, 40);
     
-    // Variety contribution
+    // 2. Character Set Contribution (Max 40)
+    // 10 points for each category present
+    if (hasLower) score += 10;
+    if (hasUpper) score += 10;
+    if (hasNumber) score += 10;
+    if (hasSymbol) score += 10;
+
+    // 3. Complexity Bonuses (Max 20)
     const varietyCount = [hasUpper, hasLower, hasNumber, hasSymbol].filter(Boolean).length;
-    score += varietyCount * 12.5;
+    // Bonus for mixing 3 or more sets
+    if (varietyCount >= 3) score += 5;
+    if (varietyCount === 4) score += 5;
+    // Length milestones
+    if (str.length >= 16) score += 5;
+    if (str.length >= 24) score += 5;
 
     let level: StrengthLevel = 'Weak';
-    if (score >= 90) level = 'Strong';
-    else if (score >= 70) level = 'Good';
-    else if (score >= 45) level = 'Fair';
+    if (score >= 80) level = 'Strong';
+    else if (score >= 60) level = 'Good';
+    else if (score >= 40) level = 'Fair';
     else level = 'Weak';
 
     return {
@@ -145,11 +166,21 @@ export const RandomStringGenerator: React.FC = () => {
   }[strength.level];
 
   const factorLabel = (satisfied: boolean, text: string) => (
-    <div className={`flex items-center gap-1.5 text-[10px] font-medium transition-colors ${satisfied ? 'text-emerald-400' : 'text-slate-500'}`}>
-      <div className={`w-1.5 h-1.5 rounded-full ${satisfied ? 'bg-emerald-400 shadow-[0_0_5px_rgba(52,211,153,0.5)]' : 'bg-slate-700'}`} />
+    <div className={`flex items-center gap-1.5 text-[10px] font-medium transition-all duration-300 ${satisfied ? 'text-emerald-400 opacity-100' : 'text-slate-500 opacity-60'}`}>
+      <div className={`w-1.5 h-1.5 rounded-full transition-all duration-300 ${satisfied ? 'bg-emerald-400 shadow-[0_0_5px_rgba(52,211,153,0.5)] scale-110' : 'bg-slate-700'}`} />
       {text}
     </div>
   );
+
+  const getHistorySettingsSummary = (s: GeneratorSettings) => {
+    const sets = [];
+    if (s.useUppercase) sets.push('U');
+    if (s.useLowercase) sets.push('L');
+    if (s.useNumbers) sets.push('N');
+    if (s.useSymbols) sets.push('S');
+    if (s.customChars) sets.push('+');
+    return `${s.length}ch • [${sets.join('')}]`;
+  };
 
   return (
     <div className="space-y-6">
@@ -159,8 +190,8 @@ export const RandomStringGenerator: React.FC = () => {
           <div className="flex items-center justify-between">
             <span className="text-xs font-semibold uppercase tracking-wider text-slate-500">Generated String</span>
             <div className="flex items-center gap-2">
-              <span className={`text-[10px] uppercase font-bold px-2 py-0.5 rounded ${strengthColor} text-white shadow-sm`}>
-                {strength.level}
+              <span className={`text-[10px] uppercase font-bold px-2 py-0.5 rounded ${strengthColor} text-white shadow-sm transition-colors duration-500`}>
+                {strength.level} ({strength.score}%)
               </span>
               <span className="text-xs text-slate-400 font-mono">{currentString.length} chars</span>
             </div>
@@ -179,8 +210,8 @@ export const RandomStringGenerator: React.FC = () => {
           </div>
 
           {/* Strength Breakdown Factors */}
-          <div className="flex flex-wrap gap-x-4 gap-y-2 py-1 px-1">
-            {factorLabel(strength.factors.hasLength, "12+ Characters")}
+          <div className="flex flex-wrap gap-x-4 gap-y-2 py-1 px-1 border-b border-slate-700/30 pb-3">
+            {factorLabel(strength.factors.hasLength, "Length (12+)")}
             {factorLabel(strength.factors.hasUpper, "Uppercase")}
             {factorLabel(strength.factors.hasLower, "Lowercase")}
             {factorLabel(strength.factors.hasNumber, "Numbers")}
@@ -336,13 +367,18 @@ export const RandomStringGenerator: React.FC = () => {
                 key={item.id} 
                 className="flex items-center justify-between bg-slate-900 p-3 rounded-xl border border-slate-700/50 group hover:border-indigo-500/30 transition-colors"
               >
-                <code 
-                  onClick={() => applyHistorySettings(item)}
-                  className="text-indigo-300 text-sm truncate max-w-[60%] font-mono cursor-pointer hover:text-indigo-100 transition-colors"
-                  title="Click to restore settings"
-                >
-                  {item.value}
-                </code>
+                <div className="flex flex-col gap-0.5 max-w-[65%]">
+                  <code 
+                    onClick={() => applyHistorySettings(item)}
+                    className="text-indigo-300 text-sm truncate font-mono cursor-pointer hover:text-indigo-100 transition-colors"
+                    title="Click to restore settings"
+                  >
+                    {item.value}
+                  </code>
+                  <span className="text-[10px] text-slate-500 font-medium uppercase tracking-wider">
+                    {getHistorySettingsSummary(item.settings)}
+                  </span>
+                </div>
                 <div className="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
                   <button
                     onClick={() => applyHistorySettings(item)}
